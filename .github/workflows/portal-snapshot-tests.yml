@@ -1,0 +1,92 @@
+name: Portal Snapshot Tests
+on:
+  workflow_dispatch:
+    inputs:
+      environment_name:
+        description: Name of the environment
+        required: true
+        type: choice
+        options:
+          - dev
+          - prod
+jobs:
+  test:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+      - name: Set Variable Based on Choice
+        run: |
+          if [ "${{ github.event.inputs.environment_name }}" == "dev" ]; then
+            echo "url=" >> $GITHUB_ENV
+            echo "apiKey=${{ secrets.API_KEY_DEV }}" >> $GITHUB_ENV
+          elif [ "${{ github.event.inputs.environment_name }}" == "prod" ]; then
+            echo "url=" >> $GITHUB_ENV
+            echo "apiKey=${{ secrets.API_KEY_PROD }}" >> $GITHUB_ENV
+          fi
+      - name: Install dependencies
+        run: npm ci
+      - name: Run Portal Snapshot Tests
+        run: npx playwright test tests/portal-snapshot.spec.ts --workers=3
+      - name: Store Test Report as Artifact
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: portal-snapshot-tests-report
+          path: playwright-report/
+          retention-days: 30
+      - name: Store Diff Report - indexable
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: snapshot-diff-indexable
+          path: test-results/diffs/indexable-snapshot.diff
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Store Diff Report - non-indexable
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: snapshot-diff-non-indexable
+          path: test-results/diffs/non-indexable-snapshot.diff
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Store Diff Report - versioned
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: snapshot-diff-versioned
+          path: test-results/diffs/versioned-snapshot.diff
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Notify Slack on Failure
+        if: failure()
+        uses: slackapi/slack-github-action@v2.1.1
+        with:
+          method: chat.postMessage
+          token: ${{ secrets.SLACK_BOT_TOKEN }}
+          payload: |
+            {
+              "channel": "",
+              "text": "❌ Portal Snapshot Tests have Failed!",
+              "blocks": [
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "*❌ Portal Snapshot Tests have Failed!*"
+                  }
+                },
+                {
+                  "type": "section",
+                  "text": {
+                    "type": "mrkdwn",
+                    "text": "<${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|🔗 View Workflow Run>"
+                  }
+                }
+              ]
+            }

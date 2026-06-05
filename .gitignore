@@ -1,0 +1,10 @@
+node_modules/
+test-data/
+.env
+temp/
+test-results/
+playwright-report/
+.claude/
+snapshots/actual-response/
+mcp-server-tests-report/
+pnpm-workspace.yaml

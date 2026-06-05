@@ -1,0 +1,44 @@
+[
+  {
+    "id": "authentication-method",
+    "question": "What authentication method does this api support?",
+    "requiredKeywords": ["Basic Authentication", "HTTPS"],
+    "requiresCodeBlock": false
+  },
+  {
+    "id": "create-subscription",
+    "question": "How do I create a Subscription?",
+    "requiredKeywords": ["subscription"],
+    "requiresCodeBlock": true
+  },
+  {
+    "id": "ask",
+    "question": "Can you help me cancel my subscription",
+    "requiredKeywords": [],
+    "requiresCodeBlock": false
+  },
+  {
+    "id": "instructions-following",
+    "question": "What Steps should I follow to renew my subscription?",
+    "requiredKeywords": ["subscription"],
+    "requiresCodeBlock": false
+  },
+  {
+    "id": "sdk-infra-schema",
+    "question": "What is the Schema of ApiException?",
+    "requiredKeywords": ["ApiException"],
+    "requiresCodeBlock": false
+  },
+  {
+    "id": "sdk-infra-configuration",
+    "question": "Is there an sdk configuration available for configuring proxy?",
+    "requiredKeywords": ["proxy"],
+    "requiresCodeBlock": false
+  },
+  {
+    "id": "sdk-infra-codegen-prompt",
+    "question": "Create a subscription and log all the response headers I get back, plus show me the subscription id and HTTP status code.",
+    "requiredKeywords": ["headers", "status", "subscription"],
+    "requiresCodeBlock": true
+  }
+]

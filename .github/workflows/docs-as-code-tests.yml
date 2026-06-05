@@ -1,0 +1,77 @@
+name: Docs as Code Tests
+on:
+  workflow_dispatch:
+    inputs:
+      environment_name:
+        description: Name of the environment
+        required: true
+        type: choice
+        options:
+          - dev
+          - prod
+jobs:
+  docs-as-code:
+    name: Docs as Code Tests
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+      - name: Set Variable Based on Choice
+        run: |
+          if [ "${{ github.event.inputs.environment_name }}" == "dev" ]; then
+            echo "url=" >> $GITHUB_ENV
+            echo "apiKey=${{ secrets.API_KEY_DEV }}" >> $GITHUB_ENV
+            echo "copilotKey=" >> $GITHUB_ENV
+          elif [ "${{ github.event.inputs.environment_name }}" == "prod" ]; then
+            echo "url=" >> $GITHUB_ENV
+            echo "apiKey=${{ secrets.API_KEY_PROD }}" >> $GITHUB_ENV
+            echo "copilotKey=" >> $GITHUB_ENV
+          fi
+      - name: Install dependencies
+        run: npm ci
+      - name: Run tests
+        run: npx playwright test --project=docs-as-code --workers=4 --grep-invert "aiConfiguration for all languages"
+      - name: Store Report as Artifact
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: docs-as-code-report
+          path: playwright-report/
+          retention-days: 30
+
+  docs-as-code-heavy:
+    name: AI Configuration Test
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+      - name: Set Variable Based on Choice
+        run: |
+          if [ "${{ github.event.inputs.environment_name }}" == "dev" ]; then
+            echo "url=" >> $GITHUB_ENV
+            echo "apiKey=${{ secrets.API_KEY_DEV }}" >> $GITHUB_ENV
+            echo "copilotKey=" >> $GITHUB_ENV
+          elif [ "${{ github.event.inputs.environment_name }}" == "prod" ]; then
+            echo "url=" >> $GITHUB_ENV
+            echo "apiKey=${{ secrets.API_KEY_PROD }}" >> $GITHUB_ENV
+            echo "copilotKey=" >> $GITHUB_ENV
+          fi
+      - name: Install dependencies
+        run: npm ci
+      - name: Run tests
+        run: npx playwright test --project=docs-as-code --workers=1 --grep "aiConfiguration for all languages"
+      - name: Store Report as Artifact
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: docs-as-code-heavy-report
+          path: playwright-report/
+          retention-days: 30
